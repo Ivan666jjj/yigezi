@@ -4,10 +4,10 @@
 *Oracle Bone → Small Seal → Traditional → Simplified: three thousand years of a Chinese character, on a single page.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/demo-online-success)](https://ivan666jjj.github.io/yigezi/)
-[![GitHub stars](https://img.shields.io/github/stars/Ivan666jjj/yigezi?style=social)](https://github.com/Ivan666jjj/yigezi/stargazers)
+[![Live Demo](https://img.shields.io/badge/demo-online-success)](https://han-dh.github.io/yigezi/)
+[![GitHub stars](https://img.shields.io/github/stars/Ivan666jjj/yigezi?style=social)](https://github.com/han-dh/yigezi/stargazers)
 
-**▶ 打开就试**：<https://ivan666jjj.github.io/yigezi/#z=江> —— 把“江”换成任意汉字，无需安装，可离线使用。
+**▶ 打开就试**：<https://han-dh.github.io/yigezi/#z=江> —— 把“江”换成任意汉字，无需安装，可离线使用。
 
 > **古文字数据工程与评测的旗舰数据产品**：把甲骨文、小篆、《说文》、中古/上古音与谐声系列对齐到同一个字页——既给人看，也给模型团队做**可核验的字形数据入口**。
 
