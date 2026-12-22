@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this dataset or tool, please cite it as below."
+title: "一个字的一生：汉字形音义族四维对照数据集"
+abstract: "甲骨文、小篆、繁体、简体四体对照，含《说文》释义、中古音、上古音拟音与谐声系列。"
+type: dataset
+authors:
+  - family-names: "严"
+    given-names: "毓焕"
+    alias: "Ivan666jjj"
+    affiliation: "中国人民大学文学院"
+version: "1.0.0"
+date-released: "2026-12-22"
+license: "MIT"
+repository-code: "https://github.com/Ivan666jjj/yigezi"
+url: "https://ivan666jjj.github.io/yigezi/"
+keywords:
+  - "汉字"
+  - "小篆"
+  - "甲骨文"
+  - "说文解字"
+  - "数字人文"
+  - "dataset"
