@@ -329,7 +329,7 @@ function encodeGIF(frames,W,H,delayMs){
     o.push(0x2C,0,0,0,0,W&255,W>>8,H&255,H>>8,0);gifLZW(o,f,bits);}
   o.push(0x3B);return new Uint8Array(o);}
 render(($('#q')||{}).value||'马');
-(async function(){const urls=['https://testingcf.jsdelivr.net/gh/Ivan666jjj/yigezi@main/data/shuowen.json','https://gcore.jsdelivr.net/gh/Ivan666jjj/yigezi@main/data/shuowen.json','https://cdn.jsdelivr.net/gh/Ivan666jjj/yigezi@main/data/shuowen.json','data/shuowen.json'];for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;SW=await r.json(); SW_READY=true;render(($('#q')||{}).value||'马');return;}catch(e){}}})();
+(async function(){const urls=['data/shuowen.json','https://testingcf.jsdelivr.net/gh/Ivan666jjj/yigezi@main/data/shuowen.json','https://gcore.jsdelivr.net/gh/Ivan666jjj/yigezi@main/data/shuowen.json','https://cdn.jsdelivr.net/gh/Ivan666jjj/yigezi@main/data/shuowen.json'];for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;SW=await r.json(); SW_READY=true;render(($('#q')||{}).value||'马');return;}catch(e){}}})();
 /* ===== 绑定 ===== */
 $('#play').onclick=play;
 $('#exp-jpg').onclick=exportJPG;
