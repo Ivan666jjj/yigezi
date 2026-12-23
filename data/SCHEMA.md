@@ -20,3 +20,7 @@
 - 缺失值：查不到即缺字段，页面显示「—」，不做推断补全
 - 许可：代码 MIT；字形、释义、音韵数据的第三方来源与授权见 `THIRD_PARTY_NOTICES.md` 与 `licenses/`
 - 引用：见 `CITATION.cff`
+
+## posaudio.json
+
+`data/posaudio.json` maps each 6-char 音韻地位 segment in `shuowen.json` (e.g. `通開三平東幫`) to a 《廣韻》小韻号 used by the pre-generated Zhiyan audio (`audio/syl/zhiyan/<id>.mp3` in the `shijing-guyin-audio` repository). It is derived from `tshet-uinh-data` / `tshet-uinh-examples` (CC0 / MIT) and `shijing-guyin-audio/data/meta.json`; 3,111 entries cover 7,959 of 7,964 characters with 中古音.
