@@ -68,12 +68,20 @@
 - 来源：Baxter, William H. & Laurent **Sagart** (2014). *Old Chinese: A New Reconstruction*. Oxford University Press（官方补充材料）
 - 授权：**CC BY 4.0**
 
-## 5.3 中古音朗读音频（廌言 Zhiyan）
+## 5.3 中古音／上古音朗读音频（廌言 Zhiyan）
 
 - 模型：**Zhiyan**（CinixChen）<https://huggingface.co/CinixChen/Zhiyan>，按《切韵》音系训练的 IPA 输入语音合成模型
-- 音频：本项目预生成的单字/小韵朗读，托管于 <https://github.com/Ivan666jjj/shijing-guyin-audio>（`audio/syl/zhiyan/<小韵号>.mp3`）
+- 音频：本项目预生成的朗读，托管于 <https://github.com/Ivan666jjj/shijing-guyin-audio>
+  - 中古音：`audio/syl/zhiyan/<小韵号>.mp3`（按《广韵》小韵，3,884 条）
+  - 上古音：`audio/syl/oc/<编号>.mp3`（按《广韵形声考》／B-S 拟音符号去重后 2,119 条，覆盖 3,163 字；复杂括号／增音记号为面向合成所做的简化，仅作读音示意）
 - 授权：**Qieyun TTS Model License v2.1** 第 1 条允许分发生成内容；本仓库**不包含模型权重**，也不提供模型推理服务
-- 说明：音频为 AI 合成的学术拟音示意，不是历史真实录音；中古音≠《诗经》时代音，引用与展示请保留 cinix / Zhiyan 署名与「AI 合成」标注
+- 说明：音频为 AI 合成的学术拟音示意，不是历史真实录音；中古音≠《诗经》时代音；上古音为据拟音符号的近似合成，不能作为音值定论；引用与展示请保留 cinix / Zhiyan 署名与「AI 合成」标注
+
+## 5.4 现代音朗读音频（Microsoft Edge TTS）
+
+- 服务：Microsoft Edge 在线文本转语音（`zh-CN-YunyangNeural` 音色）预生成，托管于 `audio/syl/modern/<id>.mp3`
+- 内容：按 `data/shuowen.json` 的拼音去重为 1,131 个带调音节，覆盖全部 9,815 字；仅为学习朗读示意，非普通话教学标准音
+- 说明：浏览器在线播放失败时回退到用户设备的 `speechSynthesis` 系统语音；音频为 AI 合成，不包含任何模型权重
 
 ## 6. 明确未采用的来源（供参考）
 
