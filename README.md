@@ -69,8 +69,8 @@
 | 中古音（反切·音韻地位·轉寫） | [PHONO-ML Database](https://github.com/alxdrdelaporte/PHONO-ML_database)（CRLAO/CNRS，Guillaume Jacques 主持） | CC BY 4.0 |
 | 上古音拟音 | [廣韻形聲考](http://www.kaom.net/sgy_bzd.php)（古音小镜） | 来源站未明示授权，再分发前请与站方确认 |
 | 上古音（补充） | Baxter & Sagart, *Old Chinese: A New Reconstruction*（2014） | CC BY 4.0 |
-| 中古音朗读音频 | [廌言 Zhiyan](https://huggingface.co/CinixChen/Zhiyan)（CinixChen），音频托管于 [shijing-guyin-audio](https://github.com/Ivan666jjj/shijing-guyin-audio) | Qieyun TTS Model License v2.1 第 1 条（生成内容可分发；本仓库不含模型权重） |
-| 现代音朗读 | 浏览器 `speechSynthesis` 系统语音 | 由用户设备提供 |
+| 中古音／上古音朗读音频 | [廌言 Zhiyan](https://huggingface.co/CinixChen/Zhiyan)（CinixChen），音频托管于 [shijing-guyin-audio](https://github.com/Ivan666jjj/shijing-guyin-audio) | Qieyun TTS Model License v2.1 第 1 条（生成内容可分发；本仓库不含模型权重） |
+| 现代音朗读音频 | 预生成普通话朗读（Microsoft Edge TTS，`zh-CN-YunyangNeural`），托管于同音频仓库；失败时回退浏览器 `speechSynthesis` | 仅供学习与展示；AI 合成示意 |
 
 详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
@@ -79,7 +79,7 @@
 - **甲骨文只覆盖 1,425 字** —— 这是甲骨学界的客观上限（已释字约 1,600），换字体也突破不了
 - **《说文》的文字说解本身有系统性错误** —— 许慎成书于东汉，未见甲骨文，传统所称「释形、释义、引例、分部、妄羼」五误即是。本页只标注、不篡改，因为「东汉人怎么理解这个字」同样是知识
 - **中古音／上古音未覆盖全部字**（7,964 / 3,163），多音字只取一个主要读音
-- **朗读**：现代音使用浏览器系统语音（无系统中文语音时不可用）；中古音按《广韵》小韵预生成廌言拟音音频，覆盖 7,959 / 7,964 个有中古音的字，多音字可分别播放；上古拟音仅作文字示意，暂无音频。中古/上古拟音均为学术构拟，不等于历史真实读音
+- **朗读**：现代音按 1,131 个带调音节预生成普通话音频（覆盖全部 9,815 字），加载失败回退浏览器系统语音；中古音按《广韵》小韵预生成廌言拟音音频，覆盖 7,959 / 7,964 个有中古音的字，多音字可分别播放；上古音对有拟音的 3,163 字按 2,119 条去重拟音（《广韵形声考》／B-S）预生成廌言合成音频，仅作读音示意。中古/上古拟音均为学术构拟，不等于历史真实读音
 - **上古音主体已改用《广韵形声考》拟音**（2,963 字）；形声考未收的 200 字仍用 Baxter-Sagart，页面标 `B-S`
 - **谐声系列**由《说文》「从××聲」自动归并，个别字可能因释文异文而归属有误
 - 上古音构拟与中古音转写均为**学术构拟**，非历史真实读音

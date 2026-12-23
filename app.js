@@ -10,8 +10,8 @@ const THEMES={
 };
 let THEME='paper', timer=null;
 const $=s=>document.querySelector(s);
-/* ===== 字音朗读：现代音（系统语音）+ 中古音（廌言 Zhiyan 预生成） ===== */
-let POSAUDIO=null, POSAUDIO_P=null, midAudio=null, midBtn=null, spkToastTimer=null;
+/* ===== 字音朗读：现代音 / 中古音 / 上古音（预生成音频；现代音失败回退系统语音） ===== */
+let POSAUDIO=null, POSAUDIO_P=null, PYAUDIO=null, PYAUDIO_P=null, OCAUDIO=null, OCAUDIO_P=null, midAudio=null, midBtn=null, spkToastTimer=null;
 function spkToast(msg){
   let el=document.getElementById('spk-toast');
   if(!el){ el=document.createElement('div'); el.id='spk-toast'; document.body.appendChild(el); }
@@ -40,38 +40,56 @@ function speakModern(ch, btn){
     speechSynthesis.speak(u);
   }catch(e){ btn.classList.remove('playing'); spkToast('现代音朗读失败'); }
 }
-async function loadPosAudio(){
-  if(POSAUDIO) return POSAUDIO;
-  if(!POSAUDIO_P){
-    POSAUDIO_P=(async()=>{
-      const urls=['data/posaudio.json',
-        'https://testingcf.jsdelivr.net/gh/han-dh/yigezi@main/data/posaudio.json',
-        'https://cdn.jsdelivr.net/gh/han-dh/yigezi@main/data/posaudio.json'];
-      for(const u of urls){
-        try{ const r=await fetch(u); if(r.ok) return await r.json(); }catch(e){}
-      }
-      return {};
-    })();
+async function loadDataMap(name){
+  const urls=['data/'+name,
+    'https://testingcf.jsdelivr.net/gh/han-dh/yigezi@main/data/'+name,
+    'https://cdn.jsdelivr.net/gh/han-dh/yigezi@main/data/'+name];
+  for(const u of urls){
+    try{ const r=await fetch(u); if(r.ok) return await r.json(); }catch(e){}
   }
-  POSAUDIO=await POSAUDIO_P; return POSAUDIO;
+  return {};
 }
-async function playMid(seg, btn){
-  const map=await loadPosAudio();
-  const id=map&&map[seg];
-  if(!id){ spkToast('这个读音暂无中古拟音音频'); return; }
+async function loadPosAudio(){ if(POSAUDIO) return POSAUDIO; if(!POSAUDIO_P) POSAUDIO_P=loadDataMap('posaudio.json'); POSAUDIO=await POSAUDIO_P; return POSAUDIO; }
+async function loadPyAudio(){ if(PYAUDIO) return PYAUDIO; if(!PYAUDIO_P) PYAUDIO_P=loadDataMap('pyaudio.json'); PYAUDIO=await PYAUDIO_P; return PYAUDIO; }
+async function loadOcAudio(){ if(OCAUDIO) return OCAUDIO; if(!OCAUDIO_P) OCAUDIO_P=loadDataMap('ocaudio.json'); OCAUDIO=await OCAUDIO_P; return OCAUDIO; }
+function playPackAudio(id, dir, btn, onFail, failMsg){
   stopSpk();
-  const base='audio/syl/zhiyan/'+id+'.mp3';
+  const base='audio/syl/'+dir+'/'+id+'.mp3';
   const urls=[
     'https://testingcf.jsdelivr.net/gh/Ivan666jjj/shijing-guyin-audio@main/'+base,
     'https://gcore.jsdelivr.net/gh/Ivan666jjj/shijing-guyin-audio@main/'+base,
     'https://ivan666jjj.github.io/shijing-guyin-audio/'+base
   ];
-  let i=0; const a=new Audio(); midAudio=a; midBtn=btn; btn.classList.add('playing');
-  const fail=()=>{ btn.classList.remove('playing'); if(midAudio===a){midAudio=null;midBtn=null;} spkToast('中古拟音音频加载失败，请稍后再试'); };
+  let i=0, failed=false; const a=new Audio(); midAudio=a; midBtn=btn; btn.classList.add('playing');
+  const fail=()=>{
+    if(failed) return; failed=true;
+    btn.classList.remove('playing'); if(midAudio===a){midAudio=null;midBtn=null;}
+    if(onFail) onFail(); else spkToast(failMsg||'音频加载失败，请稍后再试');
+  };
   a.onended=()=>{ btn.classList.remove('playing'); if(midAudio===a){midAudio=null;midBtn=null;} };
   a.onerror=()=>{ i++; if(i<urls.length){ a.src=urls[i]; try{ a.play().catch(()=>{}); }catch(e){} } else fail(); };
   a.src=urls[0];
   try{ const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){}
+}
+async function playModern(ch, p, btn){
+  try{
+    const map=await loadPyAudio();
+    const id=map&&map[p];
+    if(id){ playPackAudio(id,'modern',btn,()=>speakModern(ch,btn)); return; }
+  }catch(e){}
+  speakModern(ch, btn);
+}
+async function playMid(seg, btn){
+  const map=await loadPosAudio();
+  const id=map&&map[seg];
+  if(!id){ spkToast('这个读音暂无中古拟音音频'); return; }
+  playPackAudio(id,'zhiyan',btn,null,'中古拟音音频加载失败，请稍后再试');
+}
+async function playOc(oc, btn){
+  const map=await loadOcAudio();
+  const id=map&&map[oc];
+  if(!id){ spkToast('这个读音暂无上古拟音音频'); return; }
+  playPackAudio(id,'oc',btn,null,'上古拟音音频加载失败，请稍后再试');
 }
 
 
@@ -115,13 +133,14 @@ async function render(raw){ stopSpk(); const _m=(raw||'').match(/[\u4e00-\u9fff]
     const label=posSegs.length>1?('▶ '+(tone||('读'+(i+1)))):('▶ 中古');
     return `<button type="button" class="spk" data-mid="${seg}" title="中古拟音朗读${tone?' · '+tone:''}" aria-label="播放中古音${tone}">${label}</button>`;
   }).join('');
-  const hasSpk=!!(sw.p||posSegs.length);
+  const ocBtn=sw.oc?`<div class="spks"><button type="button" class="spk" data-oc="${encodeURIComponent(sw.oc)}" title="上古拟音朗读" aria-label="播放上古音">▶ 上古</button></div>`:'';
+  const hasSpk=!!(sw.p||posSegs.length||sw.oc);
   const phon=`<div class="phon">
-    <div><label>現代音</label><span class="${sw.p?'':'na'}">${sw.p||'—'}</span>${(SURNAME[r.s]||SURNAME[r.t])?`<em class="sn">姓：${SURNAME[r.s]||SURNAME[r.t]}</em>`:''}${sw.p?`<div class="spks"><button type="button" class="spk" data-say="${r.s}" title="現代音朗读" aria-label="播放现代音">▶ 现代</button></div>`:''}</div>
+    <div><label>現代音</label><span class="${sw.p?'':'na'}">${sw.p||'—'}</span>${(SURNAME[r.s]||SURNAME[r.t])?`<em class="sn">姓：${SURNAME[r.s]||SURNAME[r.t]}</em>`:''}${sw.p?`<div class="spks"><button type="button" class="spk" data-say="${r.s}" data-py="${encodeURIComponent(sw.p)}" title="現代音朗读" aria-label="播放现代音">▶ 现代</button></div>`:''}</div>
     <div><label>中古音·反切</label><span class="${sw.f?'':'na'}">${sw.f||'—'}</span>${sw.mc?`<em>${sw.mc}</em>`:''}${midBtns?`<div class="spks">${midBtns}</div>`:''}</div>
     <div class="wide"><label>中古音·音韻地位</label><span class="${sw.pos?'':'na'}">${posTxt||'—'}</span></div>
-    <div><label>上古音擬音（廣韻形聲考）</label><span class="${sw.oc?'oc':'na'}">${sw.oc||'—'}</span>${sw.ocsrc==='bs'?'<em class="sn">B-S</em>':''}</div>
-  </div>${hasSpk?`<div class="audio-note">▶ 现代音由系统语音朗读；中古音为廌言 Zhiyan（cinix）AI 合成拟音，仅供学习；拟音为学术构拟，不等于历史实际语音；上古拟音仅作文字示意。</div>`:''}`;
+    <div><label>上古音擬音（廣韻形聲考）</label><span class="${sw.oc?'oc':'na'}">${sw.oc||'—'}</span>${sw.ocsrc==='bs'?'<em class="sn">B-S</em>':''}${ocBtn}</div>
+  </div>${hasSpk?`<div class="audio-note">▶ 现代音为预生成普通话朗读（Edge TTS，加载失败时回退系统语音）；中古音与上古音为廌言 Zhiyan（cinix）AI 合成拟音，仅供学习；拟音为学术构拟，不等于历史实际语音，上古音按拟音符号合成、仅作读音示意。</div>`:''}`;
   let swHtml='';
   if(sw.e||sw.f){
     const bits=[];
@@ -162,8 +181,9 @@ async function render(raw){ stopSpk(); const _m=(raw||'').match(/[\u4e00-\u9fff]
   card.querySelectorAll('.xs .list button').forEach(b=>b.onclick=()=>{
     $('#q').value=b.dataset.w; render(b.dataset.w);
   });
-  card.querySelectorAll('.spk[data-say]').forEach(b=>b.onclick=()=>speakModern(b.dataset.say,b));
+  card.querySelectorAll('.spk[data-say]').forEach(b=>b.onclick=()=>playModern(b.dataset.say,decodeURIComponent(b.dataset.py||''),b));
   card.querySelectorAll('.spk[data-mid]').forEach(b=>b.onclick=()=>playMid(b.dataset.mid,b));
+  card.querySelectorAll('.spk[data-oc]').forEach(b=>b.onclick=()=>playOc(decodeURIComponent(b.dataset.oc||''),b));
   setTimeout(play,140);
 }
 function play(){
