@@ -122,6 +122,15 @@ footer b{color:var(--mut);font-weight:500}
 #visit-stats{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.9;color:var(--mut);text-align:center}
 #visit-stats b{color:var(--ink);font-weight:600}
 .sn{font-style:normal;font-size:.82em;color:var(--dim);margin-left:.45em}
+
+/* ===== 字音朗读按钮 ===== */
+.spks{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:6px}
+.spk{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:24px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--red);font-family:inherit;font-size:11px;letter-spacing:.4px;line-height:1;cursor:pointer;transition:.16s;-webkit-tap-highlight-color:transparent}
+.spk:hover{border-color:var(--red);background:var(--red);color:#fff}
+.spk.playing{background:var(--red);color:#fff;border-color:var(--red)}
+.audio-note{font-size:10.5px;line-height:1.7;color:var(--dim);margin:-16px 0 22px;text-align:center}
+#spk-toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,10px);background:rgba(35,31,26,.92);color:#fff;font-size:12.5px;line-height:1.5;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:9999;max-width:88vw;text-align:center}
+#spk-toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -163,7 +172,8 @@ footer b{color:var(--mut);font-weight:500}
     上古音拟音据 <b>《广韵形声考》</b>（古音小镜 kaom.net），共 2963 字；另有 200 字形声考未收，沿用 Baxter-Sagart（标 B-S）。<br>
     甲骨文只覆盖 1,425 字（已释甲骨文的客观上限）。<b>《说文》成书于东汉，许慎未见甲骨文，字形说解多有可商</b>
     （传统所称「释形、释义、引例、分部、妄羼」五误）；谐声系列由《说文》「从××聲」自动归并，个别字可能因释文异文而归属有误。<br>
-    上古音为拟音，非历史真实读音；主体依《广韵形声考》，标 B-S 者仍用 Baxter-Sagart。<b>谐声系列即上古音研究的第一手材料</b>，同声符者上古声韵俱近。专业定夺请以《说文新证》《汉字古音手册》《广韵形声考》为准。
+    上古音为拟音，非历史真实读音；主体依《广韵形声考》，标 B-S 者仍用 Baxter-Sagart。<b>谐声系列即上古音研究的第一手材料</b>，同声符者上古声韵俱近。专业定夺请以《说文新证》《汉字古音手册》《广韵形声考》为准。<br>
+    字音朗读：现代音由浏览器系统语音合成；中古音朗读音频为 <b>廌言 Zhiyan</b>（CinixChen，Qieyun TTS Model License v2.1 生成内容）AI 合成，来自 <a href="https://github.com/Ivan666jjj/shijing-guyin-audio" style="color:var(--red)">shijing-guyin-audio</a>；拟音为学术构拟，不等于历史实际语音，上古拟音仅作文字示意。
     <div id="visit-stats" aria-label="访问统计">
       本页被看过 <b><span id="busuanzi_value_page_pv">…</span></b> 次
       · <b><span id="busuanzi_value_site_uv">…</span></b> 位访客

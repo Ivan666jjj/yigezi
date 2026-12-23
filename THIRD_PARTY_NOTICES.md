@@ -68,6 +68,13 @@
 - 来源：Baxter, William H. & Laurent **Sagart** (2014). *Old Chinese: A New Reconstruction*. Oxford University Press（官方补充材料）
 - 授权：**CC BY 4.0**
 
+## 5.3 中古音朗读音频（廌言 Zhiyan）
+
+- 模型：**Zhiyan**（CinixChen）<https://huggingface.co/CinixChen/Zhiyan>，按《切韵》音系训练的 IPA 输入语音合成模型
+- 音频：本项目预生成的单字/小韵朗读，托管于 <https://github.com/Ivan666jjj/shijing-guyin-audio>（`audio/syl/zhiyan/<小韵号>.mp3`）
+- 授权：**Qieyun TTS Model License v2.1** 第 1 条允许分发生成内容；本仓库**不包含模型权重**，也不提供模型推理服务
+- 说明：音频为 AI 合成的学术拟音示意，不是历史真实录音；中古音≠《诗经》时代音，引用与展示请保留 cinix / Zhiyan 署名与「AI 合成」标注
+
 ## 6. 明确未采用的来源（供参考）
 
 | 来源 | 未采用原因 |

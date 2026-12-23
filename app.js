@@ -10,6 +10,70 @@ const THEMES={
 };
 let THEME='paper', timer=null;
 const $=s=>document.querySelector(s);
+/* ===== 字音朗读：现代音（系统语音）+ 中古音（廌言 Zhiyan 预生成） ===== */
+let POSAUDIO=null, POSAUDIO_P=null, midAudio=null, midBtn=null, spkToastTimer=null;
+function spkToast(msg){
+  let el=document.getElementById('spk-toast');
+  if(!el){ el=document.createElement('div'); el.id='spk-toast'; document.body.appendChild(el); }
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(spkToastTimer); spkToastTimer=setTimeout(()=>el.classList.remove('show'),2300);
+}
+function stopSpk(){
+  if(midAudio){ try{ midAudio.pause(); }catch(e){} midAudio=null; }
+  if(midBtn){ midBtn.classList.remove('playing'); midBtn=null; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+}
+function speakModern(ch, btn){
+  if(!('speechSynthesis' in window)){ spkToast('当前浏览器不支持现代音朗读'); return; }
+  try{
+    stopSpk();
+    const u=new SpeechSynthesisUtterance(ch);
+    u.lang='zh-CN'; u.rate=0.82; u.pitch=1;
+    try{
+      const vs=speechSynthesis.getVoices()||[];
+      const v=vs.find(x=>/^zh[-_]CN/i.test(x.lang))||vs.find(x=>/^zh/i.test(x.lang));
+      if(v) u.voice=v;
+    }catch(e){}
+    btn.classList.add('playing');
+    u.onend=()=>btn.classList.remove('playing');
+    u.onerror=()=>{ btn.classList.remove('playing'); spkToast('现代音朗读失败，请检查系统语音'); };
+    speechSynthesis.speak(u);
+  }catch(e){ btn.classList.remove('playing'); spkToast('现代音朗读失败'); }
+}
+async function loadPosAudio(){
+  if(POSAUDIO) return POSAUDIO;
+  if(!POSAUDIO_P){
+    POSAUDIO_P=(async()=>{
+      const urls=['data/posaudio.json',
+        'https://testingcf.jsdelivr.net/gh/han-dh/yigezi@main/data/posaudio.json',
+        'https://cdn.jsdelivr.net/gh/han-dh/yigezi@main/data/posaudio.json'];
+      for(const u of urls){
+        try{ const r=await fetch(u); if(r.ok) return await r.json(); }catch(e){}
+      }
+      return {};
+    })();
+  }
+  POSAUDIO=await POSAUDIO_P; return POSAUDIO;
+}
+async function playMid(seg, btn){
+  const map=await loadPosAudio();
+  const id=map&&map[seg];
+  if(!id){ spkToast('这个读音暂无中古拟音音频'); return; }
+  stopSpk();
+  const base='audio/syl/zhiyan/'+id+'.mp3';
+  const urls=[
+    'https://testingcf.jsdelivr.net/gh/Ivan666jjj/shijing-guyin-audio@main/'+base,
+    'https://gcore.jsdelivr.net/gh/Ivan666jjj/shijing-guyin-audio@main/'+base,
+    'https://ivan666jjj.github.io/shijing-guyin-audio/'+base
+  ];
+  let i=0; const a=new Audio(); midAudio=a; midBtn=btn; btn.classList.add('playing');
+  const fail=()=>{ btn.classList.remove('playing'); if(midAudio===a){midAudio=null;midBtn=null;} spkToast('中古拟音音频加载失败，请稍后再试'); };
+  a.onended=()=>{ btn.classList.remove('playing'); if(midAudio===a){midAudio=null;midBtn=null;} };
+  a.onerror=()=>{ i++; if(i<urls.length){ a.src=urls[i]; try{ a.play().catch(()=>{}); }catch(e){} } else fail(); };
+  a.src=urls[0];
+  try{ const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){}
+}
+
 
 function applyTheme(k){
   THEME=k;const t=THEMES[k],st=document.documentElement.style;
@@ -26,7 +90,7 @@ function lookup(raw){
     sealChar:HAS_SEAL.includes(t)?t:(HAS_SEAL.includes(s)?s:null),
     oracChar:HAS_ORAC.includes(t)?t:(HAS_ORAC.includes(s)?s:null)};
 }
-async function render(raw){ const _m=(raw||'').match(/[\u4e00-\u9fff]/); await ensureFonts(_m?_m[0]:undefined); const r=lookup(raw), card=$('#card');
+async function render(raw){ stopSpk(); const _m=(raw||'').match(/[\u4e00-\u9fff]/); await ensureFonts(_m?_m[0]:undefined); const r=lookup(raw), card=$('#card');
   if(!r){card.innerHTML='<p class="note">请输入一个汉字。</p>';return;}
   const cells=[
     {t:r.oracChar,cls:'fonty',fam:'Orac',lab:'甲骨文',era:'商代',ok:!!r.oracChar,miss:'未见'},
@@ -44,12 +108,20 @@ async function render(raw){ const _m=(raw||'').match(/[\u4e00-\u9fff]/); await e
   });
   const sw=r.sw||{};
   const posTxt=(sw.pos&&sw.pos.length===6)?(sw.pos[0]+'攝 '+({開:'開口',合:'合口'}[sw.pos[1]]||sw.pos[1]+'口')+' '+sw.pos[2]+'等 '+sw.pos[3]+'聲 '+sw.pos[4]+'韻 '+sw.pos[5]+'母'):(sw.pos||'');
+  const posSegs=(sw.pos||'').split(';').filter(Boolean);
+  const toneName={平:'平声',上:'上声',去:'去声',入:'入声'};
+  const midBtns=posSegs.map((seg,i)=>{
+    const tone=toneName[seg[3]]||'';
+    const label=posSegs.length>1?('▶ '+(tone||('读'+(i+1)))):('▶ 中古');
+    return `<button type="button" class="spk" data-mid="${seg}" title="中古拟音朗读${tone?' · '+tone:''}" aria-label="播放中古音${tone}">${label}</button>`;
+  }).join('');
+  const hasSpk=!!(sw.p||posSegs.length);
   const phon=`<div class="phon">
-    <div><label>現代音</label><span class="${sw.p?'':'na'}">${sw.p||'—'}</span>${(SURNAME[r.s]||SURNAME[r.t])?`<em class="sn">姓：${SURNAME[r.s]||SURNAME[r.t]}</em>`:''}</div>
-    <div><label>中古音·反切</label><span class="${sw.f?'':'na'}">${sw.f||'—'}</span>${sw.mc?`<em>${sw.mc}</em>`:''}</div>
+    <div><label>現代音</label><span class="${sw.p?'':'na'}">${sw.p||'—'}</span>${(SURNAME[r.s]||SURNAME[r.t])?`<em class="sn">姓：${SURNAME[r.s]||SURNAME[r.t]}</em>`:''}${sw.p?`<div class="spks"><button type="button" class="spk" data-say="${r.s}" title="現代音朗读" aria-label="播放现代音">▶ 现代</button></div>`:''}</div>
+    <div><label>中古音·反切</label><span class="${sw.f?'':'na'}">${sw.f||'—'}</span>${sw.mc?`<em>${sw.mc}</em>`:''}${midBtns?`<div class="spks">${midBtns}</div>`:''}</div>
     <div class="wide"><label>中古音·音韻地位</label><span class="${sw.pos?'':'na'}">${posTxt||'—'}</span></div>
     <div><label>上古音擬音（廣韻形聲考）</label><span class="${sw.oc?'oc':'na'}">${sw.oc||'—'}</span>${sw.ocsrc==='bs'?'<em class="sn">B-S</em>':''}</div>
-  </div>`;
+  </div>${hasSpk?`<div class="audio-note">▶ 现代音由系统语音朗读；中古音为廌言 Zhiyan（cinix）AI 合成拟音，仅供学习；拟音为学术构拟，不等于历史实际语音；上古拟音仅作文字示意。</div>`:''}`;
   let swHtml='';
   if(sw.e||sw.f){
     const bits=[];
@@ -90,6 +162,8 @@ async function render(raw){ const _m=(raw||'').match(/[\u4e00-\u9fff]/); await e
   card.querySelectorAll('.xs .list button').forEach(b=>b.onclick=()=>{
     $('#q').value=b.dataset.w; render(b.dataset.w);
   });
+  card.querySelectorAll('.spk[data-say]').forEach(b=>b.onclick=()=>speakModern(b.dataset.say,b));
+  card.querySelectorAll('.spk[data-mid]').forEach(b=>b.onclick=()=>playMid(b.dataset.mid,b));
   setTimeout(play,140);
 }
 function play(){
